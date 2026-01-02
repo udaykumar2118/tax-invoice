@@ -1,6 +1,22 @@
+# Node
 node_modules/
-target/
-.env
-.idea/
+
+# Build
+dist/
+build/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
 .vscode/
-*.log
+.idea/
+
+# Env
+.env
