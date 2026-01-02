@@ -1,0 +1,74 @@
+package com.invoice.billing.service;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.invoice.billing.dto.InvoiceRequestDTO;
+import com.invoice.billing.entity.Company;
+import com.invoice.billing.entity.Customer;
+import com.invoice.billing.entity.Invoice;
+import com.invoice.billing.entity.InvoiceItem;
+import com.invoice.billing.repository.CompanyRepository;
+import com.invoice.billing.repository.CustomerRepository;
+import com.invoice.billing.repository.InvoiceRepository;
+
+@Service
+@Transactional
+public class InvoiceService {
+
+    private final InvoiceRepository invoiceRepository;
+    private final CustomerRepository customerRepository;
+    private final CompanyRepository companyRepository;
+
+    public InvoiceService(
+            InvoiceRepository invoiceRepository,
+            CustomerRepository customerRepository,
+            CompanyRepository companyRepository) {
+        this.invoiceRepository = invoiceRepository;
+        this.customerRepository = customerRepository;
+        this.companyRepository = companyRepository;
+    }
+
+    public Invoice createInvoice(InvoiceRequestDTO dto) {
+
+        Customer customer = customerRepository.findById(dto.getCustomerId())
+                .orElseThrow(() -> new RuntimeException("Customer not found"));
+
+        Company company = companyRepository.findById(dto.getCompanyId())
+                .orElseThrow(() -> new RuntimeException("Company not found"));
+
+        Invoice invoice = new Invoice();
+        invoice.setInvoiceNumber(dto.getInvoiceNumber());
+        invoice.setInvoiceDate(dto.getInvoiceDate());
+        invoice.setDueDate(
+                dto.getDueDate() != null
+                        ? dto.getDueDate()
+                        : dto.getInvoiceDate().plusDays(30)
+        );
+        invoice.setPaymentTerms(dto.getPaymentTerms());
+        invoice.setSubtotal(dto.getSubtotal());
+        invoice.setFreightCharges(dto.getFreightCharges());
+        invoice.setCgst(dto.getCgst());
+        invoice.setSgst(dto.getSgst());
+        invoice.setTotalAmount(dto.getTotalAmount());
+
+        invoice.setCustomer(customer); // 🔥 FIX
+        invoice.setCompany(company);   // 🔥 FIX
+
+        List<InvoiceItem> items = dto.getItems().stream().map(i -> {
+            InvoiceItem item = new InvoiceItem();
+            item.setDescription(i.getDescription());
+            item.setQuantity(i.getQuantity());
+            item.setUnitPrice(i.getUnitPrice());
+            item.setAmount(i.getAmount());
+            item.setInvoice(invoice);
+            return item;
+        }).toList();
+
+        invoice.setItems(items);
+
+        return invoiceRepository.save(invoice);
+    }
+}

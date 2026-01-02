@@ -1,0 +1,5 @@
+package com.invoice.billing.entity;
+
+public class Invoice {
+
+}

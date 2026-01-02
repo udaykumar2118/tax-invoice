@@ -1,0 +1,5 @@
+package com.invoice.billing.repository;
+
+public interface InvoiceRepository {
+
+}

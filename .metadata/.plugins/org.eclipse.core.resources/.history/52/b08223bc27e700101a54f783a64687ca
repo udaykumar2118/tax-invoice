@@ -1,0 +1,21 @@
+package com.invoice.billing.entity;
+
+@Entity
+@Getter
+@Setter
+public class InvoiceItem {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String description;
+    private String hsnCode;
+    private Integer quantity;
+    private BigDecimal unitPrice;
+    private BigDecimal amount;
+
+    @ManyToOne
+    private Invoice invoice;
+}
+

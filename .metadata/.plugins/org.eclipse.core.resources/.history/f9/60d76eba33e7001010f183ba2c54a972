@@ -1,0 +1,55 @@
+package com.invoice.billing.service;
+
+import com.invoice.billing.entity.Invoice;
+import com.invoice.billing.entity.InvoiceItem;
+import com.invoice.billing.repository.InvoiceRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class InvoiceService {
+
+    private final InvoiceRepository invoiceRepository;
+
+    public Invoice createInvoice(Invoice invoice) {
+
+        BigDecimal subtotal = BigDecimal.ZERO;
+
+        for (InvoiceItem item : invoice.getItems()) {
+            BigDecimal amount =
+                    item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
+            item.setAmount(amount);
+            item.setInvoice(invoice);
+            subtotal = subtotal.add(amount);
+        }
+
+        BigDecimal cgst = subtotal.multiply(BigDecimal.valueOf(0.09));
+        BigDecimal sgst = subtotal.multiply(BigDecimal.valueOf(0.09));
+        BigDecimal freight = invoice.getFreightCharges() == null
+                ? BigDecimal.ZERO
+                : invoice.getFreightCharges();
+
+        invoice.setSubtotal(subtotal);
+        invoice.setCgst(cgst);
+        invoice.setSgst(sgst);
+        invoice.setTotalAmount(subtotal.add(cgst).add(sgst).add(freight));
+        invoice.setInvoiceDate(LocalDate.now());
+        invoice.setInvoiceNumber("INV-" + System.currentTimeMillis());
+
+        return invoiceRepository.save(invoice);
+    }
+
+    public List<Invoice> getAllInvoices() {
+        return invoiceRepository.findAll();
+    }
+
+    public Invoice getInvoiceById(Long id) {
+        return invoiceRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Invoice not found"));
+    }
+}

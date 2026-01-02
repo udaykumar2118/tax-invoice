@@ -1,0 +1,14 @@
+package com.invoice.billing.dto;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+public class InvoiceRequestDTO {
+
+    public String invoiceNumber;
+    public LocalDate invoiceDate;
+    public LocalDate dueDate;
+    public BigDecimal totalAmount;
+    public List<InvoiceItemDTO> items;
+}

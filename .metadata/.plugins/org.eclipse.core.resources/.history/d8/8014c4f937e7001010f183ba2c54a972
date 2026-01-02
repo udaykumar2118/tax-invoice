@@ -1,0 +1,10 @@
+package com.invoice.billing.dto;
+
+import java.math.BigDecimal;
+
+public class InvoiceItemDTO {
+
+    public String description;
+    public int quantity;
+    public BigDecimal unitPrice;
+}

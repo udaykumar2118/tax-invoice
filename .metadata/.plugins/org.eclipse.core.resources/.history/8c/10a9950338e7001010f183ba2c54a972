@@ -1,0 +1,55 @@
+package com.invoice.billing.service;
+
+import com.invoice.billing.dto.InvoiceItemDTO;
+import com.invoice.billing.dto.InvoiceRequestDTO;
+import com.invoice.billing.entity.*;
+import com.invoice.billing.repository.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class InvoiceService {
+
+    private final InvoiceRepository invoiceRepository;
+    private final CompanyRepository companyRepository;
+    private final CustomerRepository customerRepository;
+
+    public Invoice createInvoice(InvoiceRequestDTO dto) {
+
+        Company company = companyRepository.findById(1L)
+                .orElseThrow(() -> new RuntimeException("Company not found"));
+
+        Customer customer = customerRepository.findById(1L)
+                .orElseThrow(() -> new RuntimeException("Customer not found"));
+
+        Invoice invoice = new Invoice();
+        invoice.setInvoiceNumber(dto.invoiceNumber);
+        invoice.setInvoiceDate(dto.invoiceDate);
+        invoice.setDueDate(dto.dueDate);
+        invoice.setTotalAmount(dto.totalAmount);
+        invoice.setCompany(company);
+        invoice.setCustomer(customer);
+
+        List<InvoiceItem> items = new ArrayList<>();
+        for (InvoiceItemDTO itemDTO : dto.items) {
+            InvoiceItem item = new InvoiceItem();
+            item.setDescription(itemDTO.description);
+            item.setQuantity(itemDTO.quantity);
+            item.setUnitPrice(itemDTO.unitPrice);
+            item.setInvoice(invoice);
+            items.add(item);
+        }
+
+        invoice.setItems(items);
+
+        return invoiceRepository.save(invoice);
+    }
+
+    public List<Invoice> getAllInvoices() {
+        return invoiceRepository.findAll();
+    }
+}

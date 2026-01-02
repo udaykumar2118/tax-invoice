@@ -1,0 +1,64 @@
+package com.invoice.billing.service;
+
+import com.invoice.billing.dto.InvoiceRequestDTO;
+import com.invoice.billing.entity.*;
+import com.invoice.billing.repository.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class InvoiceService {
+
+    private final InvoiceRepository invoiceRepository;
+    private final CompanyRepository companyRepository;
+    private final CustomerRepository customerRepository;
+
+    public Invoice createInvoice(InvoiceRequestDTO dto) {
+
+        Company company = companyRepository.findById(dto.getCompanyId())
+                .orElseThrow(() -> new RuntimeException("Company not found"));
+
+        Customer customer = customerRepository.findById(dto.getCustomerId())
+                .orElseThrow(() -> new RuntimeException("Customer not found"));
+
+        Invoice invoice = new Invoice();
+        invoice.setInvoiceNumber(dto.getInvoiceNumber());
+        invoice.setInvoiceDate(dto.getInvoiceDate());
+        invoice.setDueDate(dto.getDueDate());
+        invoice.setPaymentTerms(dto.getPaymentTerms());
+
+        BigDecimal subtotal = BigDecimal.ZERO;
+
+        for (InvoiceItem item : dto.getItems()) {
+            BigDecimal amount =
+                    item.getUnitPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
+            item.setAmount(amount);
+            item.setInvoice(invoice);
+            subtotal = subtotal.add(amount);
+        }
+
+        BigDecimal freight = dto.getFreight();
+        BigDecimal cgst = subtotal.multiply(BigDecimal.valueOf(0.09));
+        BigDecimal sgst = subtotal.multiply(BigDecimal.valueOf(0.09));
+        BigDecimal grandTotal = subtotal.add(freight).add(cgst).add(sgst);
+
+        invoice.setSubtotal(subtotal);
+        invoice.setFreight(freight);
+        invoice.setCgst(cgst);
+        invoice.setSgst(sgst);
+        invoice.setGrandTotal(grandTotal);
+        invoice.setCompany(company);
+        invoice.setCustomer(customer);
+        invoice.setItems(dto.getItems());
+
+        return invoiceRepository.save(invoice);
+    }
+
+    public List<Invoice> getAllInvoices() {
+        return invoiceRepository.findAll();
+    }
+}

@@ -1,0 +1,22 @@
+package com.invoice.billing.entity;
+
+@Entity
+@Getter
+@Setter
+public class Customer {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String name;
+
+    @Column(columnDefinition = "TEXT")
+    private String billingAddress;
+
+    @Column(columnDefinition = "TEXT")
+    private String shippingAddress;
+
+    private String phone;
+    private String gstin;
+}

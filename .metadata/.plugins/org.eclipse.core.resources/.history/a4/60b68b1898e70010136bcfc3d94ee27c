@@ -1,0 +1,53 @@
+package com.invoice.billing.service;
+
+import com.invoice.billing.entity.Invoice;
+import com.invoice.billing.entity.InvoiceItem;
+import com.lowagie.text.*;
+import com.lowagie.text.pdf.*;
+import org.springframework.stereotype.Service;
+
+import java.io.ByteArrayOutputStream;
+
+@Service
+public class InvoicePdfService {
+
+    public byte[] generatePdf(Invoice invoice) {
+
+        Document document = new Document();
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+        try {
+            PdfWriter.getInstance(document, out);
+            document.open();
+
+            document.add(new Paragraph("TAX INVOICE"));
+            document.add(new Paragraph("Invoice No: " + invoice.getInvoiceNumber()));
+            document.add(new Paragraph("Customer: " + invoice.getCustomer().getName()));
+            document.add(new Paragraph(" "));
+
+            PdfPTable table = new PdfPTable(4);
+            table.addCell("Description");
+            table.addCell("Qty");
+            table.addCell("Unit Price");
+            table.addCell("Amount");
+
+            for (InvoiceItem item : invoice.getItems()) {
+                table.addCell(item.getDescription());
+                table.addCell(String.valueOf(item.getQuantity()));
+                table.addCell(item.getUnitPrice().toString());
+                table.addCell(item.getAmount().toString());
+            }
+
+            document.add(table);
+            document.add(new Paragraph(" "));
+            document.add(new Paragraph("Grand Total: ₹ " + invoice.getGrandTotal()));
+
+            document.close();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        return out.toByteArray();
+    }
+}

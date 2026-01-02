@@ -1,0 +1,5 @@
+package com.invoice.billing.dto;
+
+public class InvoiceItemDTO {
+
+}

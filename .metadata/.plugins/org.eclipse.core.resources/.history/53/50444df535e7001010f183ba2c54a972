@@ -1,0 +1,26 @@
+package com.invoice.billing.controller;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import com.invoice.billing.dto.InvoiceRequestDTO;
+import com.invoice.billing.entity.Invoice;
+import com.invoice.billing.service.InvoiceService;
+
+@RestController
+@RequestMapping("/api/invoices")
+@CrossOrigin(origins = "*")
+public class InvoiceController {
+
+    private final InvoiceService invoiceService;
+
+    public InvoiceController(InvoiceService invoiceService) {
+        this.invoiceService = invoiceService;
+    }
+
+    @PostMapping
+    public ResponseEntity<Invoice> createInvoice(
+            @RequestBody InvoiceRequestDTO dto) {
+        return ResponseEntity.ok(invoiceService.createInvoice(dto));
+    }
+}
